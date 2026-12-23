@@ -122,6 +122,7 @@ const t=['Hold the brake in a turn to drift.','Every drift fills your turbo bar.
     <ul id="who" class="rows"></ul><p id="net" role="status"></p>
     <div class="lbb"><button id="lback">Back</button><button id="lgo"><span id="lgt">Start race</span></button></div></div>
   <div id="pa" hidden><h2>Paused</h2><p>Your riders are waiting.</p><div class="tog"><button id="pm"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke-width="2.6" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="3.200"/><circle cx="17.500" cy="16" r="3.200"/></svg>Music<em>On</em></button><button id="ps"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.500q3 3.500 0 7M18.500 6q5 6 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>Sounds<em>On</em></button></div></div>
+  <div id="vo" hidden><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="micI" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.500 21h7" fill="none" stroke-width="2.200" stroke-linecap="round"/></symbol></svg><button id="vm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#micI"/><path class="sl" d="M4 3.500l16 17" fill="none" stroke-width="2.600" stroke-linecap="round"/></svg><span id="vml">Turn on mic</span><kbd class="k">V</kbd></button><div id="vl"></div><p id="vs" role="status"></p></div>
 </section>
 <div id="menu" hidden><div id="ctl"><span class="k"><kbd>◀▲▼▶</kbd>Drive</span><span class="k"><kbd>Space</kbd>Drift</span><span class="k"><kbd>Shift</kbd>Turbo</span><span class="k"><kbd>H</kbd>Horn</span><span class="t"><kbd class="th"></kbd>Slide to steer</span><span class="t"><kbd>Brake</kbd>Stop or drift</span></div>
   <button id="go"><span id="gol">Drive</span><i></i><i></i><i></i></button>
@@ -214,11 +215,29 @@ const t=['Hold the brake in a turn to drift.','Every drift fills your turbo bar.
 #hud:not(.keys) #tip{left:16px;transform:none;max-width:calc(100% - 160px);text-align:left}
 @media(max-height:560px){#dest{top:142px}#pops{top:40%}#say{top:52%}#hud:not(.keys) #tip{bottom:24px;left:204px;max-width:calc(100% - 404px)}.keys #tip{bottom:84px}#map{width:78px;height:78px}#spd{top:148px}#rank2,.four #rank2{top:184px}#board{max-height:calc(100% - 16px);overflow-y:auto}#who{max-height:none}#board #net{min-height:0}}
 </style>
+<style>
+#vo{margin-top:8px;border-top:2px solid rgba(42,16,48,.18);padding-top:11px;display:flex;flex-wrap:wrap;justify-content:center;gap:11px}
+#board{max-height:calc(100% - clamp(10px,4vh,44px) - 16px);overflow-y:auto}#board #net{min-height:0}
+@media(max-width:559px){.btns{flex-wrap:wrap;justify-content:flex-end;width:96px}#mic{order:3}}
+@media(max-height:760px){#lby>p:first-of-type{display:none}}
+#lby .lbb{position:sticky;bottom:-20px;z-index:1;margin:8px -20px -20px;padding:7px 20px 20px;background:var(--yel);border-radius:0 0 11px 11px}#lby .lbb::before{content:"";position:absolute;inset:0 4px 4px;border:3px solid var(--red);border-top:0;border-radius:0 0 7px 7px;pointer-events:none}
+@media(max-height:560px){#lby .lbb{bottom:-12px;margin:6px -18px -12px;padding:5px 18px 16px}#lby .lbb button{height:44px}#lby h2{display:none}}
+#vm{height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;max-width:100%}#vm kbd{font:700 13px/1 Rubik,system-ui,sans-serif;background:#fff;color:var(--ink);border-radius:6px;padding:4px 7px}
+#vo svg,#mic svg{flex:none;width:22px;height:22px;fill:currentColor;stroke:currentColor}.sl{display:none}
+#vm.on,#mic.on{background:#0b7a3e}#mic:not(.on) .sl,#vm:not(.on) .sl,.vp.off .sl,.vp.cut .sl{display:block}#mic:not(.on){background:#5d5168}
+#vm.talk,#mic.talk{box-shadow:0 0 0 3px #fff}
+#vl{display:contents}
+.vp{min-height:44px;max-width:100%;padding:0 12px 0 9px;border-radius:11px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}.vp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vp i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.vp.off{background:rgba(255,255,255,.5)}.vp.talk{background:#bff3cf;box-shadow:0 0 0 3px #0b7a3e}.vp.cut{background:var(--ink);color:#fff}.vp.cut span{text-decoration:line-through}
+#board #vs{font-size:15px;margin:-3px 0 0;flex-basis:100%;max-width:none}#board #vs:empty{display:none}
+#rank2 li.talk{box-shadow:0 0 0 2px #3fe08a}#rank2 li.talk i{background:#3fe08a!important}
+</style>
 <div id="hud" hidden>
   <canvas id="map" width="184" height="184" aria-hidden="true"></canvas>
   <div id="money" class="num out">₱0</div>
   <div id="time" class="num out">60</div><div id="fr" class="num out" hidden>Free ride</div><div id="spd"><b>0</b> km/h<i>1</i></div><div id="plus" class="num out">+5</div>
   <div class="btns">
+    <button id="mic" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#micI"/><path class="sl" d="M4 3.500l16 17" fill="none" stroke-width="2.600" stroke-linecap="round"/></svg></button>
     <button id="snd" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="wave" d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
   </div>
@@ -235,12 +254,12 @@ const t=['Hold the brake in a turn to drift.','Every drift fills your turbo bar.
 <script>
 /* Live races for the self-hosted game. Players in the same room connect browser to browser (WebRTC, through PeerJS).
    One of them quietly relays for the rest; if that player leaves, another takes over. Only names, jeeps, positions and
-   scores are sent. PeerJS's free public server introduces the players; put your own server in PEER to replace it. */
+   scores go this way; voices travel on their own, see below. PeerJS's free public server introduces the players; put your own server in PEER to replace it. */
 {
 const PEER={}; // for example {host:'peer.example.com',port:443,path:'/',secure:true}
 const AB='abcdefghjkmnpqrstuvwxyz23456789',pick=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>AB[b%AB.length]).join('');
 const given=location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12),code=given||pick(5),uid=pick(12),HOST='kaskasero-v1-'+code;
-let mine={},others=new Map,fns=[],conf=[],links=new Map,up=null,peer=null,host=false,on=false,timer=0,sent=0,gen=0,opened=null;
+let mine={},others=new Map,fns=[],conf=[],links=new Map,up=null,peer=null,host=false,on=false,timer=0,sent=0,fed=0,gen=0,opened=null;
 const list=()=>[{peer:uid,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine},...[...others].map(([id,o])=>({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:true,presence:o.p}))];
 const tell=()=>fns.forEach(f=>f({peers:list()})), state=v=>{if(on!==v){on=v;conf.forEach(f=>f(v))}};
 const put=(c,m)=>{try{if(c.open)c.send(m)}catch{}};
@@ -261,13 +280,60 @@ function serve(){ // try to be the relay; if the room already has one, join it
   peer.on('error',e=>{if(g!==gen)return;if(e.type==='unavailable-id')join();else if(!host)again(3000)})}
 function join(){
   clear();const g=gen;peer=new Peer(PEER);const late=setTimeout(()=>{if(g===gen&&!up?.open)again(400)},9000);
-  peer.on('open',()=>{if(g!==gen)return;up=peer.connect(HOST,{reliable:false,serialization:'json'});up.on('open',()=>{clearTimeout(late);if(g!==gen)return;state(true);opened?.();send()});up.on('data',m=>{if(g===gen)heard(m)});up.on('close',()=>{if(g===gen){state(false);again(200+Math.random()*900)}})});
+  peer.on('open',()=>{if(g!==gen)return;up=peer.connect(HOST,{reliable:false,serialization:'json'});up.on('open',()=>{clearTimeout(late);if(g!==gen)return;fed=Date.now();state(true);opened?.();send()});up.on('data',m=>{if(g===gen){fed=Date.now();heard(m)}});up.on('close',()=>{if(g===gen){state(false);again(200+Math.random()*900)}})});
   peer.on('error',()=>{if(g===gen&&!up?.open)again(700+Math.random()*900)})}
 function again(ms){const g=++gen;setTimeout(()=>{if(g===gen)serve()},ms)}
-setInterval(()=>{const t=Date.now();if((host||up)&&t-sent>900)send();let c=false;for(const[id,o]of others)if(t-o.at>7000){others.delete(id);c=true}if(c)tell()},1000);
+setInterval(()=>{const t=Date.now();if((host||up)&&t-sent>900)send();if(!host&&up?.open&&t-fed>5000){fed=t;state(false);again(200+Math.random()*900)} // the relay went quiet: pick a new one
+  let c=false;for(const[id,o]of others)if(t-o.at>7000){others.delete(id);c=true}if(c)tell()},1000);
 addEventListener('pagehide',()=>{if(host)for(const c of links.values())put(c.c,{t:'x',id:uid});try{peer?.destroy()}catch{}});
+/* Voice chat. A player whose mic is on sends sound straight to everyone else in the room, so talking carries on when the
+   relaying player leaves. The mic stays off until the player turns it on, turning it off lets go of it, and nothing is recorded. */
+const voice=(()=>{
+let vp=null,vid='',born=0,mic=null,busy=false,here=false,run=0,ctx=null,an=null,src=null,buf=null,loud=0,talk=false,held=false,fn=()=>{};
+const out=new Map,inn=new Map,folk=new Map,quiet=new Set,wait=new Map; // out, inn and wait go by voice id, folk and quiet by player
+const who=v=>{for(const[id,o]of folk)if(o.i===v)return id}, up=l=>l?.c.peerConnection?.connectionState==='connected';
+const swap=(l,t)=>{for(const q of l.c.peerConnection?.getSenders()||[])if(!q.track||q.track.kind==='audio')q.replaceTrack(t).catch(()=>{})};
+function drop(v,l){if(out.get(v)===l){out.delete(v);wait.set(v,Date.now()+2500)}try{l.c.close()}catch{}}
+function cut(v,l){if(inn.get(v)===l)inn.delete(v);if(l.el){l.el.srcObject=null;l.el.remove();l.el=null}try{l.c.close()}catch{}}
+const levels=()=>{for(const[v,l]of inn)if(l.el){const id=who(v);l.el.muted=!id||quiet.has(id)}}; // only people in the room are heard
+const play=el=>el.play()?.catch(()=>{if(el.isConnected)held=true}); // some browsers want a tap first
+for(const n of['pointerup','keydown'])addEventListener(n,()=>{if(held){held=false;for(const l of inn.values())if(l.el)play(l.el)}},true);
+function start(){if(vp||!window.Peer)return;const p=vp=new Peer(PEER);born=Date.now();
+  p.on('open',id=>{if(p!==vp)return;vid=id;fn();dial()});
+  p.on('call',c=>{if(p!==vp)return;const v=c.peer,l={c,el:null,at:Date.now()},old=inn.get(v);inn.set(v,l);if(old)cut(v,old);
+    c.on('stream',m=>{if(inn.get(v)!==l||l.el)return;const e=l.el=document.createElement('audio');e.autoplay=true;e.playsInline=true;e.srcObject=m;document.body.append(e);levels();play(e);fn()});
+    c.on('close',()=>cut(v,l));c.on('error',()=>cut(v,l));c.answer()});
+  p.on('disconnected',()=>setTimeout(()=>{if(p===vp&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},1500));
+  p.on('error',()=>{})}
+function dial(){if(!mic||!vid||vp.disconnected)return;const t=Date.now();for(const o of folk.values())if(o.i&&!out.has(o.i)&&!(wait.get(o.i)>t)){
+  const v=o.i,c=vp.call(v,mic);if(!c)return;const l={c,at:t,bad:0};out.set(v,l);c.on('close',()=>drop(v,l));c.on('error',()=>drop(v,l))}}
+function hush(){vid='';for(const[v,l]of[...out])drop(v,l);for(const[v,l]of[...inn])cut(v,l);out.clear();inn.clear();wait.clear();try{vp?.destroy()}catch{}vp=null}
+setInterval(()=>{if(!here)return;const t=Date.now();for(const[id,o]of folk)if(t-o.at>12000)folk.delete(id);
+  for(const[v,l]of[...out]){const c=l.c.peerConnection?.connectionState;if(c==='connected')l.bad=0,l.ok=1;else if(!l.bad)l.bad=t;if(!who(v)||c==='failed'||c==='closed'||(l.bad&&t-l.bad>(l.ok?6000:12000)))drop(v,l)}
+  for(const[v,l]of[...inn])if((!who(v)&&t-l.at>12000)||/failed|closed/.test(l.c.peerConnection?.connectionState))cut(v,l);
+  if(vp&&!vid&&t-born>12000)hush(); // the introducing server didn't answer: begin again
+  if(!vp&&(mic||[...folk.values()].some(o=>o.m)))start();dial();levels()},1000);
+setInterval(()=>{if(!mic||!an)return;an.getFloatTimeDomainData(buf);let e=0;for(const x of buf)e+=x*x;const t=Date.now();if(Math.sqrt(e/buf.length)>.012)loud=t;if(talk!==t-loud<380){talk=!talk;fn()}},90);
+function off(){if(!mic)return;const m=mic;mic=null;talk=false;loud=0;for(const l of out.values())swap(l,null);for(const t of m.getTracks()){t.onended=null;t.stop()}try{src?.disconnect()}catch{}src=null;fn()}
+async function on(){ // resolves to '' or to the name of what went wrong
+  if(mic||busy)return'';if(!navigator.mediaDevices?.getUserMedia)return'Unsupported';here=true;busy=true;const g=run;fn();
+  try{const A=window.AudioContext||window.webkitAudioContext;ctx=ctx||new A;ctx.resume?.()}catch{}
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(g!==run){for(const t of m.getTracks())t.stop();return''} // left the room while the browser was asking
+    mic=m;const t=m.getAudioTracks()[0];t.onended=()=>{if(mic===m)off()};
+    try{an=ctx.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);src=ctx.createMediaStreamSource(m);src.connect(an)}catch{an=null}
+    for(const l of out.values())swap(l,t);start();dial();return''}
+  catch(e){return e?.name||'Error'}finally{busy=false;fn()}}
+return{on,off,mic:()=>!!mic,busy:()=>busy,talking:()=>talk,muted:id=>quiet.has(id),
+  mute(id,v){v?quiet.add(id):quiet.delete(id);levels();fn()},
+  lost(id){const o=folk.get(id);return!!o?.m&&Date.now()-o.since>14000&&!up(inn.get(o.i))},
+  state:()=>vp||mic?{i:vid,m:+!!mic,t:+talk}:null,
+  sync(l){here=true;const t=Date.now();let any=false;for(const[id,v]of l){const o=folk.get(id)||{since:t};if(v?.m&&!o.m)o.since=t;o.i=v?.i||'';o.m=!!v?.m;o.at=t;folk.set(id,o);any=any||o.m}if(any)start();dial();levels()},
+  leave(){if(!here)return;here=false;run++;off();hush();folk.clear();fn()},
+  onchange(f){fn=f}}})();
+addEventListener('pagehide',()=>voice.leave());
 const room={presence:async p=>{mine={...mine};for(const k in p)p[k]===null?delete mine[k]:mine[k]=p[k];soon();tell()},onPeers:f=>{fns.push(f);setTimeout(tell);return()=>{}},onConnection:f=>{conf.push(f);setTimeout(()=>f(on));return()=>{}},connected:()=>on,peers:list};
-window.kaskaNet={code,invited:!!given,link:()=>location.href.split('#')[0]+'#'+code,open:()=>{if(!window.Peer)return Promise.resolve(null);if(peer)return Promise.resolve(room);history.replaceState(null,'','#'+code);return new Promise(r=>{opened=()=>{opened=null;r(room)};serve()})}};
+window.kaskaNet={voice,code,invited:!!given,link:()=>location.href.split('#')[0]+'#'+code,open:()=>{if(!window.Peer)return Promise.resolve(null);if(peer)return Promise.resolve(room);history.replaceState(null,'','#'+code);return new Promise(r=>{opened=()=>{opened=null;r(room)};serve()})}};
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -894,15 +960,31 @@ function cpu(v,dt){
     if(hypot(t.x-v.x,t.z-v.z)<6&&v.v<8){if(v.on){v.m+=round((30+v.on.len*.68)*1.3/5)*5;v.d++;v.on=null;v.go=null;v.hold=.7}else{const w=G.wait[v.go.s];missed(w,v.n);R.gens[v.go.s]=w.gen+1;v.on=w;v.go=null;v.hold=.8;spots()}v.path=null}
   }
   v.vx=sin(v.yaw)*v.v+v.kx;v.vz=cos(v.yaw)*v.v+v.kz;v.x=clamp(v.x+v.vx*dt,-249,249);v.z=clamp(v.z+v.vz*dt,-249,249);v.y=baseH(v.x,v.z)}
+/* voice chat: the mic button, who is talking, and muting someone just for yourself */
+const vc=window.kaskaNet?.voice, NOMIC={Unsupported:"This browser can't use a mic. Open the game in Chrome or Safari.",NotAllowedError:'The mic is blocked. Allow it in your browser settings for this site, then try again.',NotFoundError:"No mic found on this device.",NotReadableError:'Another app is using the mic. Close it, then try again.'};
+let vmsg='',vkey='',duck=1;
+const inRoom=()=>!!room&&(mode==='lobby'||(!!R&&!R.quiet)), crew=()=>[...peers].filter(([,o])=>o.s==='l'||o.s==='r'||o.s==='d');
+function voiceUI(){
+  if(!vc)return;const r=inRoom(),c=r?crew():[],on=vc.mic(),talks=vc.talking(),lost=c.find(([id])=>vc.lost(id));show('vo',r&&(mode==='lobby'||on||c.length>0));show('mic',r&&(on||c.length>0));
+  for(const i of['vm','mic']){const b=$(i);b.classList.toggle('on',on);b.classList.toggle('talk',talks);b.setAttribute('aria-pressed',on)}$('mic').setAttribute('aria-label',on?'Turn off mic':'Turn on mic');
+  const put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};put('vml',vc.busy()?'Allow the mic to talk':on?'Mic on':'Turn on mic');
+  put('vs',vmsg||(lost?`Can't get ${lost[1].n}'s voice through. A different Wi-Fi or mobile data may help.`:c.some(([,o])=>o.v?.m)?'Tap a name to mute that player.':on?'Everyone in this room can hear you.':'Voice chat is ready. Your mic is off.'));
+  const k=JSON.stringify(c.map(([id,o])=>[id,o.n,colour(id),!!o.v?.m,vc.muted(id)]));
+  if(k!==vkey){vkey=k;const f=document.activeElement?.dataset?.v;$('vl').textContent='';for(const[id,o]of c){const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('span'),m=vc.muted(id);b.className='vp'+(m?' cut':o.v?.m?'':' off');b.dataset.v=id;i.style.background=colour(id);n.textContent=o.n;b.setAttribute('aria-label',(m?'Unmute ':'Mute ')+o.n);b.append(i,n,$('mic').firstElementChild.cloneNode(true));b.onclick=()=>vc.mute(id,!vc.muted(id));$('vl').append(b);if(f===id)b.focus()}}
+  for(const b of $('vl').children)b.classList.toggle('talk',!!peers.get(b.dataset.v)?.v?.t&&!vc.muted(b.dataset.v));
+  const d=c.some(([id,o])=>o.v?.t&&!vc.muted(id))?.4:1;if(d!==duck){duck=d;sounds()}}
+async function micTap(){if(!vc||!inRoom()||vc.busy())return;audio();vmsg='';if(vc.mic()){vc.off();tone(880,0,.07,'sine',.2);tone(587,.07,.1,'sine',.2);return}
+  const e=await vc.on();if(e){vmsg=NOMIC[e]||"The mic didn't start. Try again.";if(mode==='play')tip(vmsg,5)}else if(vc.mic()){audio();tone(587,0,.07,'sine',.2);tone(880,.07,.1,'sine',.2)}voiceUI()}
+vc?.onchange(()=>{if(inRoom())share(true);voiceUI()});
 /* sharing: one small presence object, sent about 12 times a second while racing */
-const GONE={k:null,n:null,j:null,s:null,r:null,p:null,m:null,c:null,q:null}, r2=v=>round(v*100)/100;
-function share(now){if(!room||R?.quiet||(!now&&performance.now()-lastPub<80))return;lastPub=performance.now();const o={k:'kk1',n:nick,j:S.cur};
+const GONE={k:null,n:null,j:null,s:null,r:null,p:null,m:null,c:null,q:null,v:null}, r2=v=>round(v*100)/100;
+function share(now){if(!room||R?.quiet||(!now&&performance.now()-lastPub<80))return;lastPub=performance.now();const o={k:'kk1',n:nick,j:S.cur,v:vc?.state()??null};
   if(R){const J=G.J;Object.assign(o,{s:R.done?'d':'r',r:[R.id,R.seed,r2((R.end-performance.now())/1000)],p:[J.x,J.y,J.z,J.yaw,J.vx,J.vz,J.w].map(r2),m:G.money,c:R.claims.map(c=>c||0),q:R.gens})}else Object.assign(o,{s:mode==='lobby'?'l':null,r:null,p:null,m:null,c:null,q:null});
   room.presence(o).catch(()=>{})}
 function heard(list){
   const seen=new Map;for(const p of list){if(p.sameTab){me=p.peer;continue}const d=p.presence;if(p.kind!=='viewer'||d.k!=='kk1')continue;const q=Array.isArray(d.p)&&d.p.length===7?d.p:null;
-    seen.set(p.peer,{n:safe(d.n),j:jeepOf(d.j).id,s:d.s,race:Array.isArray(d.r)?{id:String(d.r[0]).slice(0,24),seed:num(d.r[1],0,2**31)|0,left:num(d.r[2],-60,RLEN+6)}:null,p:q&&[num(q[0],-260,260),num(q[1],-5,60),num(q[2],-260,260),num(q[3],-1e4,1e4),num(q[4],-70,70),num(q[5],-70,70),num(q[6],-6,6)],m:num(d.m,0,99999)|0,c:Array.isArray(d.c)?d.c:[],q:Array.isArray(d.q)?d.q:[]})}
-  peers=seen;
+    seen.set(p.peer,{n:safe(d.n),j:jeepOf(d.j).id,s:d.s,race:Array.isArray(d.r)?{id:String(d.r[0]).slice(0,24),seed:num(d.r[1],0,2**31)|0,left:num(d.r[2],-60,RLEN+6)}:null,p:q&&[num(q[0],-260,260),num(q[1],-5,60),num(q[2],-260,260),num(q[3],-1e4,1e4),num(q[4],-70,70),num(q[5],-70,70),num(q[6],-6,6)],m:num(d.m,0,99999)|0,c:Array.isArray(d.c)?d.c:[],q:Array.isArray(d.q)?d.q:[],v:d.v&&typeof d.v==='object'?{i:/^[\w-]{4,64}$/.test(d.v.i)?d.v.i:'',m:!!d.v.m,t:!!d.v.t}:null})}
+  peers=seen;if(vc){if(inRoom())vc.sync(crew().map(([id,o])=>[id,o.v]));voiceUI()}
   if(mode==='lobby'&&!R&&!wiping){const n=[...seen.values()].filter(o=>o.s==='r'&&o.race&&o.race.left>RLEN-1).sort((a,b)=>a.race.id<b.race.id?-1:1)[0];if(n)begin2(n.race)}
   // a friend joining a race against the computer takes the computer drivers' place
   if(R&&R.solo&&!R.done&&[...seen.values()].some(o=>o.s==='r'&&o.race?.id===R.id)){R.solo=false;for(const id of[...riv.keys()])dropRival(id)}
@@ -922,7 +1004,7 @@ const colour=id=>{const ids=[me,...peers.keys()].sort();return RCOL[max(0,ids.in
 const freeCol=id=>{const used=new Set([myCol,...[...riv.values()].map(v=>v.col)]),c=colour(id);return used.has(c)?RCOL.find(c=>!used.has(c))||c:c};
 async function connect(){if(net!=='idle')return;net='wait';const slow=setTimeout(()=>{if(net==='wait'){net='none';lobbyList()}},9000);
   try{const c=window.claude,rm=window.kaskaNet?await window.kaskaNet.open():c?.use?await c.use('room'):null;clearTimeout(slow);if(!rm){net='none';lobbyList();return}const dead=()=>{net='none';room=null;peers=new Map;if(mode==='lobby')lobbyList()};
-    room=rm;net='on';rm.onPeers(c=>heard(c.peers),dead);rm.onConnection(on=>{net=on?'on':'off';if(mode==='lobby')lobbyList()},()=>{});if(mode==='lobby'||R)share(true)}catch{clearTimeout(slow);net='none'}if(mode==='lobby')lobbyList()}
+    room=rm;net='on';rm.onPeers(c=>heard(c.peers),dead);rm.onConnection(on=>{net=on?'on':'off';if(mode==='lobby')lobbyList()},()=>{});if(mode==='lobby'||R)share(true)}catch{clearTimeout(slow);net='none'}if(mode==='lobby')lobbyList();voiceUI()}
 /* lobby */
 function lobby(){quitRace();if(net==='none'&&window.kaskaNet)net='idle';if(!nick)nick='Driver '+floor(rnd(10,99));$('nick').value=nick;screen('lobby');connect();share(true);lobbyList();if(window.kaskaNet){show('inv',1);$('code').textContent='Room '+window.kaskaNet.code}}
 const live=()=>[...peers.values()].filter(o=>o.s==='r'&&o.race&&o.race.left>8).sort((a,b)=>b.race.left-a.race.left)[0];
@@ -948,13 +1030,13 @@ function raceTick(dt,now){
     if(v.human){if(v.t){const a=min(.6,(performance.now()-v.at)/1000),[x,y,z,w,vx,vz,yr]=v.t,px=x+vx*a,pz=z+vz*a,k=hypot(px-v.x,pz-v.z)>22?1:min(1,dt*11);v.x+=(px-v.x)*k;v.z+=(pz-v.z)*k;v.y+=(max(y,baseH(v.x,v.z))-v.y)*min(1,dt*12);v.yaw+=wrap(w+yr*a*.6-v.yaw)*min(1,dt*11);v.vx=vx;v.vz=vz;v.w=yr}}
     else if(left<=RLEN&&!R.done)cpu(v,dt);else v.v=v.vx=v.vz=0;
     const fx=sin(v.yaw),fz=cos(v.yaw),sp=v.vx*fx+v.vz*fz,h=slopeH(v.x+fx*2,v.z+fz*2)-slopeH(v.x-fx*2,v.z-fz*2),air=v.y-baseH(v.x,v.z)>.5;v.g.position.set(v.x,v.y,v.z);v.g.rotation.order='YXZ';v.g.rotation.y=v.yaw;v.g.rotation.x+=((air?0:-atan2(clamp(h,-1.6,1.6),4))-v.g.rotation.x)*min(1,dt*12);v.g.rotation.z+=(clamp((v.w||0)*sp*.004,-.12,.12)-v.g.rotation.z)*min(1,dt*7);v.wh.forEach((m,i)=>{m.rotation.x+=sp/.52*dt;if(i<2){m.rotation.order='YXZ';m.rotation.y=clamp((v.w||0)*.3,-.45,.45)}});
-    const far=hypot(v.x-cam.position.x,v.z-cam.position.z);v.tag.scale.set(6.4,1.68,1).multiplyScalar(clamp(far/24,.55,2.6));v.g.visible=far>6;
+    const far=hypot(v.x-cam.position.x,v.z-cam.position.z);v.tag.scale.set(6.4,1.68,1).multiplyScalar(clamp(far/24,.55,2.6)*(!calm&&v.human&&peers.get(v.id)?.v?.t?1.12+.07*sin(T*13):1));v.g.visible=far>6;
     for(const c of cars)if(!c.hit&&hypot(c.x-v.x,c.z-v.z)<3.3+c.k.l*.5&&abs(sp)>3){c.hit=.01;c.hx=v.vx*.8+(c.x-v.x)*2;c.hz=v.vz*.8+(c.z-v.z)*2;c.hy=1;c.sp=rnd(-2,2);c.px=0;c.pv=rnd(-1,1)}
     if(mode==='play'&&!R.done&&left<RLEN-.5&&hypot(v.x-G.J.x,v.z-G.J.z)<10&&abs(v.y-G.J.y)<1.9){const b={t:2,k:KINDS[2],x:v.x,y:v.y,z:v.z,yaw:v.yaw,hit:.01,hx:v.vx,hz:v.vz,sp:0,px:0,pv:0,hy:0};for(const o of[K.off,-K.off])for(const q of[1.6,-1.6])hitCar(b,G.J,o,q);if(!v.human){v.x=b.x;v.z=b.z;v.kx+=b.hx-v.vx;v.kz+=b.hz-v.vz;if(abs(b.hx-v.vx)+abs(b.hz-v.vz)>2)v.v*=.6}}}
   share();if(now-lastBoard>220){lastBoard=now;board()}
   if(left<=0&&!R.done)raceEnd()}
 const standing=()=>[{n:nick,m:G.money,col:myCol,me:1},...riv.values()].sort((a,b)=>b.m-a.m);
-function board(){if(mode!=='play'||!R)return;const u=$('rank2'),l=standing();u.textContent='';l.slice(0,6).forEach((o,i)=>row(u,o.col,`${i+1} ${o.n}`,peso(o.m),o.me))}
+function board(){if(mode!=='play'||!R)return;const u=$('rank2'),l=standing();u.textContent='';l.slice(0,6).forEach((o,i)=>{row(u,o.col,`${i+1} ${o.n}`,peso(o.m),o.me);if(vc&&(o.me?vc.talking():peers.get(o.id)?.v?.t&&!vc.muted(o.id)))u.lastChild.classList.add('talk')})}
 const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
 function results(){const l=standing(),at=o=>l.filter(q=>q.m>o.m).length,k=at(l.find(o=>o.me)),tie=k===0&&l.filter(o=>o.m===l[0].m).length>1,u=$('rk');u.textContent='';l.forEach(o=>row(u,o.col,`${ORD[at(o)]||at(o)+1} ${o.n}`,peso(o.m),o.me));$('oh').textContent=l.length<2?'Race over':tie?"It's a tie!":k===0?'You won!':`You finished ${ORD[k]||k+1}`;return{l,k,tie}}
 function raceEnd(){
@@ -1065,7 +1147,7 @@ function honk(){if(mode!=='play'||T-hornT<.35)return;hornT=T;audio();horn();cons
 
 /* ---------- screens and controls ---------- */
 const show=(i,v)=>{$(i).hidden=!v};let started=false,wiping=false;$('logo').toggleAttribute('hidden',false);
-function screen(m){mode=m;$('game').dataset.mode=m;inp.brake=false;inp.steer=0;if(!inp.keys)inp.gas=false;const p=m==='play',q=m==='garage';const h=m==='title';show('board',m==='over'||m==='pause'||m==='lobby');show('lby',m==='lobby');show('menu',!p&&!q&&m!=='lobby'&&(!h||started));show('press',h&&!started);show('ctl',h);show('corner',h);$('logo').toggleAttribute('hidden',!h);show('garage',q);show('hud',p);menu();show('ov',m==='over');show('pa',m==='pause');$('gol').textContent={title:'Drive',over:G.race?'Race again':G.free?'Ride again':'Drive again',pause:'Resume'}[m]||'';if(!p){show('say',0);show('tip',0);$('pops').textContent=''}held.clear();pads.clear();knob()}
+function screen(m){mode=m;$('game').dataset.mode=m;inp.brake=false;inp.steer=0;if(!inp.keys)inp.gas=false;const p=m==='play',q=m==='garage';const h=m==='title';show('board',m==='over'||m==='pause'||m==='lobby');show('lby',m==='lobby');show('menu',!p&&!q&&m!=='lobby'&&(!h||started));show('press',h&&!started);show('ctl',h);show('corner',h);$('logo').toggleAttribute('hidden',!h);show('garage',q);show('hud',p);menu();show('ov',m==='over');show('pa',m==='pause');$('gol').textContent={title:'Drive',over:G.race?'Race again':G.free?'Ride again':'Drive again',pause:'Resume'}[m]||'';if(!p){show('say',0);show('tip',0);$('pops').textContent=''}held.clear();pads.clear();knob();if(vc){if(!inRoom()){vc.leave();vmsg=''}m==='lobby'?$('lgo').parentNode.before($('vo')):$('board').append($('vo'));voiceUI()}}
 function menu(){const pz=mode==='pause',nx=JEEPS.some(j=>!S.own[j.id]&&j.cost<=S.w);$('garl').textContent=pz?(G.race?'Leave race':G.free?'End free ride':'End this run'):'Garage';show('fre',!pz);show('rce',!pz&&!(mode==='over'&&G.race));$('frl').textContent=mode==='over'&&G.free?'Timed run':'Free ride';$('garw').textContent=peso(S.w);show('garw',!pz);show('garn',!pz&&nx);$('bst').textContent=best?'Best '+peso(best):'First pasada!';$('r5').textContent=peso(S.w);$('goal').textContent=goal();$('hud').classList.toggle('four',K.seats>3)}
 const RANK=[[0,'Baguhan (rookie)'],[400,'Tsuper (driver)'],[1100,'Beterano (veteran)'],[2200,'Kaskasero (speed demon)'],[4000,'Hari ng Kalsada (king of the road)']];
 function finish(){if(G.race){raceEnd();return}$('rk').hidden=true;$('ovl').hidden=false;const fr=G.free;$('oh').textContent=fr?'Free ride':G.time>0?'Run finished':"Time's up!";const rec=!fr&&G.money>best;if(rec){best=G.money;try{localStorage.setItem('kaskasero.best',best)}catch{}}{let tk=0;const m=G.money,t0=performance.now(),f=()=>{const u=calm?1:min(1,(performance.now()-t0)/900);{const q=peso(round(m*(1-(1-u)**3)));if(q!==$('total').textContent){$('total').textContent=q;if((tk=!tk)&&u<.97)sfx.count(u)}}if(u<1&&mode==='over')requestAnimationFrame(f);else $('total').textContent=peso(m)};setTimeout(f)}$('rank').textContent=fr?`You drove ${(G.dist/1000).toFixed(1)} km`:RANK.filter(r=>G.money>=r[0]).pop()[1];$('l4').textContent=fr?'Top speed':'Best run';$('r1').textContent=G.served;$('r2').textContent='₱'+G.tips.toLocaleString();$('r3').textContent=G.top;$('r4').textContent=fr?round(G.vmax*3.6)+' km/h':rec?'New best!':'₱'+best.toLocaleString();keep();sfx.over(rec);screen('over')}
@@ -1073,7 +1155,7 @@ const held=new Set,pads=new Map;
 function knob(){$('knob').style.transform=`translateX(${inp.steer*46}px)`;$('brake').classList.toggle('on',inp.brake)}
 function keysIn(){const k=(...a)=>a.some(c=>held.has(c));inp.steer=(k('ArrowRight','KeyD')?1:0)-(k('ArrowLeft','KeyA')?1:0);inp.brake=k('ArrowDown','KeyS','Space');inp.gas=k('ArrowUp','KeyW')}
 const useKeys=v=>{inp.keys=v;$('hud').classList.toggle('keys',v);$('game').classList.toggle('kb',v);$('press').firstChild.textContent=v?'Press any key':'Tap to start'};
-addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')screen('pause');else if(mode==='pause')screen('play');else if(mode==='garage')$('gback').onclick();else if(mode==='lobby')$('lback').onclick();return}if(mode==='title'&&!started&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();begin();return}if(mode==='garage'&&/^Arrow(Left|Right)$/.test(e.code)){flip(e.code==='ArrowLeft'?-1:1);return}if(mode==='play'&&/^Shift/.test(e.code)){if(!e.repeat)turbo();return}if(mode==='play'&&e.code==='KeyH'){if(!e.repeat)honk();return}if(mode!=='play'||!/^(Arrow|Space|Key[WASD])/.test(e.code))return;e.preventDefault();if(!inp.keys)useKeys(true);held.add(e.code);keysIn()});
+addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&vc&&inRoom()){micTap();return}if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')screen('pause');else if(mode==='pause')screen('play');else if(mode==='garage')$('gback').onclick();else if(mode==='lobby')$('lback').onclick();return}if(mode==='title'&&!started&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();begin();return}if(mode==='garage'&&/^Arrow(Left|Right)$/.test(e.code)){flip(e.code==='ArrowLeft'?-1:1);return}if(mode==='play'&&/^Shift/.test(e.code)){if(!e.repeat)turbo();return}if(mode==='play'&&e.code==='KeyH'){if(!e.repeat)honk();return}if(mode!=='play'||!/^(Arrow|Space|Key[WASD])/.test(e.code))return;e.preventDefault();if(!inp.keys)useKeys(true);held.add(e.code);keysIn()});
 addEventListener('keyup',e=>{held.delete(e.code);if(inp.keys)keysIn()});
 $('game').addEventListener('pointerdown',e=>{if(mode!=='play'||e.target.closest('.btns'))return;e.preventDefault();if(e.target.closest('#tb')){turbo();return}if(inp.keys)useKeys(false);if(e.target.closest('#horn')){honk();return}if(e.target.closest('#brake'))pads.set(e.pointerId,'b');else if(![...pads.values()].some(p=>p!=='b'))pads.set(e.pointerId,{x:e.clientX});touchIn()});
 addEventListener('pointermove',e=>{const p=pads.get(e.pointerId);if(!p||p==='b')return;const d=e.clientX-p.x;inp.steer=clamp(d/52,-1,1);if(abs(d)>64)p.x=e.clientX-sign(d)*64;knob()});
@@ -1089,7 +1171,7 @@ function begin(){if(started||mode!=='title'||$('game').classList.contains('loadi
 $('press').onclick=begin;
 $('go').onclick=()=>{audio();$('go').blur();if(mode==='pause')screen('play');else if(mode==='over'&&G.race)wipe(lobby);else wipe(()=>run(mode==='over'&&G.free))};
 $('fre').onclick=()=>{audio();wipe(()=>run(!(mode==='over'&&G.free)))};
-$('pz').onclick=()=>screen('pause');
+$('pz').onclick=()=>screen('pause');$('vm').onclick=$('mic').onclick=()=>{micTap();$('mic').blur()};
 $('gar').onclick=()=>{audio();if(mode==='pause')finish();else wipe(enter)};
 $('cpy').onclick=async()=>{const u=window.kaskaNet.link();try{await navigator.clipboard.writeText(u);$('cpy').textContent='Copied!'}catch{$('code').textContent=u}setTimeout(()=>$('cpy').textContent='Copy invite link',1800)};
 $('rce').onclick=()=>{audio();wipe(lobby)};$('lback').onclick=()=>wipe(()=>{quitRace();reset();screen('title')});
@@ -1098,10 +1180,10 @@ $('lgo').onclick=()=>{audio();const q=live();if(q)begin2(q.race);else begin2({id
 $('gback').onclick=()=>wipe(()=>leave('title'));$('gprev').onclick=()=>flip(-1);$('gnext').onclick=()=>flip(1);$('gbuy').onclick=buy;$('guse').onclick=()=>wipe(()=>{leave('title');run()});
 $('game').addEventListener('pointerdown',e=>{if(mode==='garage'&&!e.target.closest('button,#panel'))grab={x:e.clientX,t:turn}});
 addEventListener('pointermove',e=>{if(grab)turn=grab.t+(e.clientX-grab.x)*.011});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>grab=null);
-function sounds(){for(const[k,ids,name]of[['m',['mus','pm'],'music'],['s',['snd2','ps'],'sound effects'],['x',['snd'],'sound']]){const on=k==='x'?snd.m||snd.s:snd[k];for(const id of ids){const b=$(id);b.classList.toggle('no',!on);b.setAttribute('aria-pressed',on);if(b.lastElementChild.tagName!=='EM')b.setAttribute('aria-label',(on?'Turn off ':'Turn on ')+name);else b.lastElementChild.textContent=on?'On':'Off'}}if(AC){setB(muB,snd.m?LV2.m:0);setB(fxB,snd.s?LV2.s:0)}}
+function sounds(){for(const[k,ids,name]of[['m',['mus','pm'],'music'],['s',['snd2','ps'],'sound effects'],['x',['snd'],'sound']]){const on=k==='x'?snd.m||snd.s:snd[k];for(const id of ids){const b=$(id);b.classList.toggle('no',!on);b.setAttribute('aria-pressed',on);if(b.lastElementChild.tagName!=='EM')b.setAttribute('aria-label',(on?'Turn off ':'Turn on ')+name);else b.lastElementChild.textContent=on?'On':'Off'}}if(AC){setB(muB,snd.m?LV2.m*duck:0);setB(fxB,snd.s?LV2.s*(duck<1?.55:1):0)}}
 function flick(...k){const to=!k.some(q=>snd[q]);for(const q of k)snd[q]=to;try{localStorage.setItem('kaskasero.snd',JSON.stringify({m:+snd.m,s:+snd.s}))}catch{}audio();sounds();if(snd.s)sfx.ui()}
 $('snd').onclick=()=>flick('m','s');$('mus').onclick=$('pm').onclick=()=>flick('m');$('snd2').onclick=$('ps').onclick=()=>flick('s');sounds();
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&AC&&!b.matches('#press,#lgo,#go,#gbuy,#guse,#gprev,#gnext,#snd,#snd2,#mus,#pm,#ps,#horn'))sfx.ui()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&AC&&!b.matches('#press,#lgo,#go,#gbuy,#guse,#gprev,#gnext,#snd,#snd2,#mus,#pm,#ps,#horn,#vm,#mic'))sfx.ui()});
 for(const n of['pointerdown','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')AC.resume()},true); // some browsers pause audio when you look away
 useKeys(!touch);
 
