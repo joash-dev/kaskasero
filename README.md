@@ -3,7 +3,7 @@
 A 3D jeepney game that runs in the browser. Pick up riders, race them to their stops, and beat the clock.
 
 - **Drive:** timed runs that earn money for new jeeps and upgrades
-- **Race:** live races for the same riders, with an invite link, or against the computer
+- **Race:** live races for the same riders, with an invite link, or against the computer. A race starts when everyone in the room is ready, and if everyone else leaves, computer drivers take over
 - **Free ride:** no timer
 
 ## Controls

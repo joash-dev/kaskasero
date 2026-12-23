@@ -119,7 +119,7 @@ const t=['Hold the brake in a turn to drift.','Every drift fills your turbo bar.
   <div id="lby" hidden><h2>Passenger race</h2><p>Grab riders before the others do. Most pesos in 2 minutes wins.</p>
     <label for="nick">Your name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false">
     <div id="inv" hidden><span id="code"></span><button id="cpy">Copy invite link</button></div>
-    <ul id="who" class="rows"></ul><p id="net" role="status"></p>
+    <ul id="who" class="rows"></ul><p id="net" role="status"></p><button id="lnow" hidden></button>
     <div class="lbb"><button id="lback">Back</button><button id="lgo"><span id="lgt">Start race</span></button></div></div>
   <div id="pa" hidden><h2>Paused</h2><p>Your riders are waiting.</p><div class="tog"><button id="pm"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke-width="2.6" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="3.200"/><circle cx="17.500" cy="16" r="3.200"/></svg>Music<em>On</em></button><button id="ps"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.500q3 3.500 0 7M18.500 6q5 6 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>Sounds<em>On</em></button></div></div>
   <div id="vo" hidden><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="micI" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.500 21h7" fill="none" stroke-width="2.200" stroke-linecap="round"/></symbol></svg><button id="vm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#micI"/><path class="sl" d="M4 3.500l16 17" fill="none" stroke-width="2.600" stroke-linecap="round"/></svg><span id="vml">Turn on mic</span><kbd class="k">V</kbd></button><div id="vl"></div><p id="vs" role="status"></p></div>
@@ -216,6 +216,7 @@ const t=['Hold the brake in a turn to drift.','Every drift fills your turbo bar.
 @media(max-height:560px){#dest{top:142px}#pops{top:40%}#say{top:52%}#hud:not(.keys) #tip{bottom:24px;left:204px;max-width:calc(100% - 404px)}.keys #tip{bottom:84px}#map{width:78px;height:78px}#spd{top:148px}#rank2,.four #rank2{top:184px}#board{max-height:calc(100% - 16px);overflow-y:auto}#who{max-height:none}#board #net{min-height:0}}
 </style>
 <style>
+#lgo.set{background:#0b7a3e;box-shadow:0 5px 0 #06502a}#lnow{margin:8px auto 2px;display:block;background:var(--ink);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}#who li.rdy b{color:#0b6b36}#who li.wt b{font-weight:500}
 #vo{margin-top:8px;border-top:2px solid rgba(42,16,48,.18);padding-top:11px;display:flex;flex-wrap:wrap;justify-content:center;gap:11px}
 #board{max-height:calc(100% - clamp(10px,4vh,44px) - 16px);overflow-y:auto}#board #net{min-height:0}
 @media(max-width:559px){.btns{flex-wrap:wrap;justify-content:flex-end;width:96px}#mic{order:3}}
@@ -977,27 +978,27 @@ async function micTap(){if(!vc||!inRoom()||vc.busy())return;audio();vmsg='';if(v
   const e=await vc.on();if(e){vmsg=NOMIC[e]||"The mic didn't start. Try again.";if(mode==='play')tip(vmsg,5)}else if(vc.mic()){audio();tone(587,0,.07,'sine',.2);tone(880,.07,.1,'sine',.2)}voiceUI()}
 vc?.onchange(()=>{if(inRoom())share(true);voiceUI()});
 /* sharing: one small presence object, sent about 12 times a second while racing */
-const GONE={k:null,n:null,j:null,s:null,r:null,p:null,m:null,c:null,q:null,v:null}, r2=v=>round(v*100)/100;
-function share(now){if(!room||R?.quiet||(!now&&performance.now()-lastPub<80))return;lastPub=performance.now();const o={k:'kk1',n:nick,j:S.cur,v:vc?.state()??null};
+const GONE={k:null,n:null,j:null,s:null,r:null,p:null,m:null,c:null,q:null,v:null,rd:null}, r2=v=>round(v*100)/100;
+function share(now){if(!room||R?.quiet||(!now&&performance.now()-lastPub<80))return;lastPub=performance.now();const o={k:'kk1',n:nick,j:S.cur,v:vc?.state()??null,rd:rdy&&!R&&mode==='lobby'?1:null};
   if(R){const J=G.J;Object.assign(o,{s:R.done?'d':'r',r:[R.id,R.seed,r2((R.end-performance.now())/1000)],p:[J.x,J.y,J.z,J.yaw,J.vx,J.vz,J.w].map(r2),m:G.money,c:R.claims.map(c=>c||0),q:R.gens})}else Object.assign(o,{s:mode==='lobby'?'l':null,r:null,p:null,m:null,c:null,q:null});
   room.presence(o).catch(()=>{})}
 function heard(list){
   const seen=new Map;for(const p of list){if(p.sameTab){me=p.peer;continue}const d=p.presence;if(p.kind!=='viewer'||d.k!=='kk1')continue;const q=Array.isArray(d.p)&&d.p.length===7?d.p:null;
-    seen.set(p.peer,{n:safe(d.n),j:jeepOf(d.j).id,s:d.s,race:Array.isArray(d.r)?{id:String(d.r[0]).slice(0,24),seed:num(d.r[1],0,2**31)|0,left:num(d.r[2],-60,RLEN+6)}:null,p:q&&[num(q[0],-260,260),num(q[1],-5,60),num(q[2],-260,260),num(q[3],-1e4,1e4),num(q[4],-70,70),num(q[5],-70,70),num(q[6],-6,6)],m:num(d.m,0,99999)|0,c:Array.isArray(d.c)?d.c:[],q:Array.isArray(d.q)?d.q:[],v:d.v&&typeof d.v==='object'?{i:/^[\w-]{4,64}$/.test(d.v.i)?d.v.i:'',m:!!d.v.m,t:!!d.v.t}:null})}
+    seen.set(p.peer,{n:safe(d.n),j:jeepOf(d.j).id,s:d.s,race:Array.isArray(d.r)?{id:String(d.r[0]).slice(0,24),seed:num(d.r[1],0,2**31)|0,left:num(d.r[2],-60,RLEN+6)}:null,p:q&&[num(q[0],-260,260),num(q[1],-5,60),num(q[2],-260,260),num(q[3],-1e4,1e4),num(q[4],-70,70),num(q[5],-70,70),num(q[6],-6,6)],m:num(d.m,0,99999)|0,c:Array.isArray(d.c)?d.c:[],q:Array.isArray(d.q)?d.q:[],v:d.v&&typeof d.v==='object'?{i:/^[\w-]{4,64}$/.test(d.v.i)?d.v.i:'',m:!!d.v.m,t:!!d.v.t}:null,rd:!!d.rd})}
   peers=seen;if(vc){if(inRoom())vc.sync(crew().map(([id,o])=>[id,o.v]));voiceUI()}
-  if(mode==='lobby'&&!R&&!wiping){const n=[...seen.values()].filter(o=>o.s==='r'&&o.race&&o.race.left>RLEN-1).sort((a,b)=>a.race.id<b.race.id?-1:1)[0];if(n)begin2(n.race)}
+  if(mode==='lobby'&&rdy&&!R&&!wiping){const n=[...seen.values()].filter(o=>o.s==='r'&&o.race&&o.race.left>RLEN-1).sort((a,b)=>a.race.id<b.race.id?-1:1)[0];if(n)begin2(n.race)}
   // a friend joining a race against the computer takes the computer drivers' place
   if(R&&R.solo&&!R.done&&[...seen.values()].some(o=>o.s==='r'&&o.race?.id===R.id)){R.solo=false;for(const id of[...riv.keys()])dropRival(id)}
   if(R&&!R.solo){
     // two people pressed Start at once: everyone settles on the same race
     if(elapsed()<2.5&&!R.done){const o=[...seen.values()].find(o=>o.s==='r'&&o.race&&o.race.id<R.id&&o.race.left>RLEN-3);if(o){startRace(o.race);return}}
-    for(const[id,o]of seen){if(!o.race||o.race.id!==R.id||(o.s!=='r'&&o.s!=='d'))continue;let v=riv.get(id);if(!v){v=addRival(id,{n:o.n,j:o.j,col:freeCol(id),human:1});if(o.p)Object.assign(v,{x:o.p[0],y:o.p[1],z:o.p[2],yaw:o.p[3]});if(R.said)pop(o.n+' joined!')}
-      if(o.p){v.t=o.p;v.at=performance.now()}v.m=o.m;v.left=o.race.left;
+    for(const[id,o]of seen){if(!o.race||o.race.id!==R.id||(o.s!=='r'&&o.s!=='d'))continue;let v=riv.get(id);if(!v){v=addRival(id,{n:o.n,j:o.j,col:freeCol(id),human:1});R.gone.delete(id);if(o.p)Object.assign(v,{x:o.p[0],y:o.p[1],z:o.p[2],yaw:o.p[3]});if(R.said)pop(o.n+' joined!')}
+      if(o.race.left!==v.left){v.at=performance.now();if(o.p)v.t=o.p}v.m=o.m;v.left=o.race.left; // only when it's news from that player
       for(let i=0;i<SPOTS;i++){const g=num(o.q[i],0,999)|0,c=o.c[i],mine=R.claims[i];
         if(Array.isArray(c)&&mine&&c[0]===mine[0]){const t=num(c[1],-9,RLEN,RLEN);if(t<mine[1]||(t===mine[1]&&id<me)){const k=G.on.findIndex(a=>a.rs===i&&a.rg===mine[0]);if(k>=0){G.on.splice(k,1);focus=-1;pop('Naunahan ka!',1);pop(o.n+' was first');sfx.miss()}R.claims[i]=null}}
         if(g>R.gens[i]&&!R.done){missed(G.wait[i],o.n);R.gens[i]=g}}
       if(!R.done)spots()}
-    for(const id of[...riv.keys()])if(!seen.has(id)||seen.get(id).race?.id!==R.id){if(!R.done){pop(riv.get(id).n+' left');dropRival(id)}}
+    for(const id of[...riv.keys()])if(!seen.has(id)||seen.get(id).race?.id!==R.id){if(!R.done){const v=riv.get(id);pop(v.n+' left');R.gone.set(id,{m:v.m,d:v.d,x:v.x,z:v.z,yaw:v.yaw,col:v.col,sure:list.some(p=>p.peer===id)});dropRival(id)}}
     if(R.done)results()}
   if(mode==='lobby')lobbyList()}
 const colour=id=>{const ids=[me,...peers.keys()].sort();return RCOL[max(0,ids.indexOf(id))%RCOL.length]};
@@ -1009,23 +1010,41 @@ async function connect(){if(net!=='idle')return;net='wait';const slow=setTimeout
 function lobby(){quitRace();if(net==='none'&&window.kaskaNet)net='idle';if(!nick)nick='Driver '+floor(rnd(10,99));$('nick').value=nick;screen('lobby');connect();share(true);lobbyList();if(window.kaskaNet){show('inv',1);$('code').textContent='Room '+window.kaskaNet.code}}
 const live=()=>[...peers.values()].filter(o=>o.s==='r'&&o.race&&o.race.left>8).sort((a,b)=>b.race.left-a.race.left)[0];
 function row(ul,col,a,b,on){const l=document.createElement('li'),d=document.createElement('i'),n=document.createElement('span'),m=document.createElement('b');d.style.background=col;n.textContent=a;m.textContent=b;if(on)l.className='me';l.append(d,n,m);ul.append(l)}
-function lobbyList(){if(mode!=='lobby')return;const w=$('who'),here=[...peers].filter(([,o])=>o.s==='l'||o.s==='r'||o.s==='d'),run=live();w.textContent='';row(w,colour(me),nick+' (you)',jeepOf(S.cur).n,1);for(const[id,o]of here)row(w,colour(id),o.n,o.s==='r'?'Racing':jeepOf(o.j).n);
-  const wait=here.filter(([,o])=>o.s!=='r').length;$('lgt').textContent=run?'Join race':wait?`Start with ${wait+1} drivers`:'Race the computer';
-  $('net').textContent=run?'A race is on. Jump in!':wait?'Everyone here starts together.':net==='wait'?'Looking for other drivers…':net==='on'?window.kaskaNet?'No one else is here yet. Send a friend the invite link.':'No one else is here yet. Friends need an email invite from the Share menu. The public link alone can\'t connect.':net==='off'?'Reconnecting…':window.kaskaNet?'Couldn\'t connect to other players. Check your internet, then go back and try again. You can still race the computer.':'To race friends live, ask the owner to invite you by email from the Share menu, then open the game signed in. You can still race the computer.'}
+/* ready check: the race starts by itself once everyone waiting here is ready. One player starts it (first id in order; the
+   others are backups a moment later) and the rest are pulled in when they see it. */
+let rdy=false,rdyAt=0,goT=0,aloneAt=0,rdN=0;
+const mates=()=>crew().filter(([,o])=>o.s!=='r'), late=()=>mates().filter(([,o])=>o.s!=='l'||!o.rd), allReady=()=>mode==='lobby'&&rdy&&!R&&!wiping&&!live()&&mates().length>0&&!late().length;
+const launch=()=>begin2({id:Date.now().toString(36)+floor(rnd(1e6)).toString(36),seed:floor(rnd(2**30)),left:RLEN+4.4});
+const names=l=>{const n=l.map(([,o])=>o.n);return n.length>2?`${n[0]}, ${n[1]} and ${n.length>3?n.length-2+' more':n[2]}`:n.join(' and ')};
+function lobbyList(){if(mode!=='lobby')return;const t=performance.now(),m=mates(),run=live();
+  // alone for a while? then an old "ready" no longer counts when the next friend walks in
+  if(m.length){const old=aloneAt&&t-aloneAt>10000;aloneAt=0;if(old&&rdy){rdy=false;share(true)}}else aloneAt=aloneAt||t;
+  const w=$('who'),no=late(),all=allReady(),n=m.length-no.length;w.textContent='';row(w,colour(me),nick+' (you)',m.length?rdy?'Ready ✓':'Not ready':jeepOf(S.cur).n,1);w.lastChild.classList.add(m.length&&rdy?'rdy':'wt');
+  for(const[id,o]of crew()){row(w,colour(id),o.n,o.s==='r'?'Racing':o.s==='d'?'At the results':o.rd?'Ready ✓':'Not ready');w.lastChild.classList.add(o.s==='l'&&o.rd?'rdy':'wt')}
+  if(n>rdN&&AC){bell(1175,0,.16,.4);bell(1568,.08,.16,.5)}rdN=n;
+  if(all){if(!goT)goT=setTimeout(()=>{goT=0;if(allReady())launch()},900+1300*max(0,[me,...m.map(p=>p[0])].sort().indexOf(me)))}else if(goT){clearTimeout(goT);goT=0}
+  const set=rdy&&m.length>0&&!run,b=$('lgo');b.classList.toggle('set',set);if(m.length&&!run)b.setAttribute('aria-pressed',rdy);else b.removeAttribute('aria-pressed');
+  const put=(i,x)=>{if($(i).textContent!==x)$(i).textContent=x};put('lgt',run?'Join race':!m.length?'Race the computer':all?'Starting…':rdy?'Ready ✓':"I'm ready");
+  show('lnow',set&&!all&&t-rdyAt>8000);put('lnow',n?`Start now with ${n+1} drivers`:'Race the computer instead');
+  put('net',run?'A race is on. Jump in!':m.length?all?'Everyone is ready. Here we go!':rdy?`Waiting for ${names(no)}. Tap Ready again to cancel.`:'The race starts when everyone is ready.':net==='wait'?'Looking for other drivers…':net==='on'?window.kaskaNet?'No one else is here yet. Send a friend the invite link.':'No one else is here yet. Friends need an email invite from the Share menu. The public link alone can\'t connect.':net==='off'?'Reconnecting…':window.kaskaNet?'Couldn\'t connect to other players. Check your internet, then go back and try again. You can still race the computer.':'To race friends live, ask the owner to invite you by email from the Share menu, then open the game signed in. You can still race the computer.')}
 /* running a race */
 const begin2=q=>{const end=performance.now()+q.left*1000;wipe(()=>startRace({...q,left:(end-performance.now())/1000}))};
-function startRace(q){for(const id of[...riv.keys()])dropRival(id);const others=[...peers.values()].filter(o=>o.s==='l'||o.race?.id===q.id).length;
-  reset();R={id:q.id,seed:q.seed,end:performance.now()+q.left*1000,gens:Array(SPOTS).fill(0),claims:Array(SPOTS).fill(null),solo:!others,cd:0,done:false};G.race=true;G.time=RLEN;G.wait=[];
+function startRace(q){for(const id of[...riv.keys()])dropRival(id);const with2=o=>(o.s==='l'&&o.rd)||o.race?.id===q.id,others=[...peers.values()].filter(with2).length;rdy=false;
+  reset();R={id:q.id,seed:q.seed,end:performance.now()+q.left*1000,gens:Array(SPOTS).fill(0),claims:Array(SPOTS).fill(null),solo:!others,cd:0,done:false,gone:new Map,lone:0};G.race=true;G.time=RLEN;G.wait=[];
   for(const o of peers.values())if(o.race?.id===q.id)o.q.forEach((g,i)=>{if(i<SPOTS)R.gens[i]=max(R.gens[i],num(g,0,999)|0)});spots();
-  const ids=[me,...[...peers].filter(([,o])=>o.s==='l'||o.race?.id===q.id).map(p=>p[0])].sort(),spot=k=>({x:104+floor(k/4)*15,z:[-1.7,1.7,-5.1,5.1][k%4]}),k=max(0,ids.indexOf(me));myCol=colour(me);Object.assign(G.J,spot(k));
+  const ids=[me,...[...peers].filter(([,o])=>with2(o)).map(p=>p[0])].sort(),spot=k=>({x:104+floor(k/4)*15,z:[-1.7,1.7,-5.1,5.1][k%4]}),k=max(0,ids.indexOf(me));myCol=colour(me);Object.assign(G.J,spot(k));
   if(R.solo)CPUS.forEach((c,i)=>addRival('c'+i,{...c,...spot(i+1),yaw:-PI/2,v:0,col:RCOL[i+1],on:null}));
   screen('play');R.said=0;camYaw=G.J.yaw;cam.position.set(G.J.x+12,7,G.J.z);cam.fov=68;tip('Stop in a ring before the others do. Most pesos wins!',5);share(true)}
+/* the last one left: it becomes a single-player race. Computer drivers take over where the others stopped, with their pesos */
+const lane=(x,z)=>{const i=clamp(round((x+240)/60),0,8),j=clamp(round((z+240)/60),0,8),p=abs(x-rp(i))<abs(z-rp(j))?{x:rp(i),z:clamp(z,-240,240)}:{x:clamp(x,-240,240),z:rp(j)};return hypot(p.x-G.J.x,p.z-G.J.z)<14?{x:rp(i<4?i+1:i-1),z:rp(j)}:p};
+function goSolo(){R.solo=true;R.lone=0;const g=[...R.gone.values()].slice(-CPUS.length);if(!g.length)CPUS.forEach((c,i)=>g.push({x:104+15*i,z:-1.7,yaw:-PI/2,m:0,d:0,col:RCOL.filter(c=>c!==myCol)[i]}));
+  g.forEach((o,i)=>{const p=lane(o.x,o.z);addRival('c'+i,{...CPUS[i],...o,...p,y:baseH(p.x,p.z),v:0,on:null})});R.gone.clear();vc?.off();pop('Ikaw na lang!',1);tip(`Everyone else left. ${g.length>1?'Computer drivers take':'A computer driver takes'} over!`,5);share(true)}
 function raceTick(dt,now){
   if(R.solo&&mode==='pause'){R.end+=dt*1000;return}
   const left=(R.end-performance.now())/1000;if(!R.done){G.time=clamp(left,0,RLEN);
     if(left>RLEN){G.J.lock=.25;const n=Math.ceil(left-RLEN);if(n!==R.cd&&n<=3){R.cd=n;pop(String(n),1);sfx.tick(3)}}else if(!R.said){R.said=1;if(left>RLEN-2){pop('Arangkada!',1);sfx.boost();horn(.3)}}
     // clocks drift apart a little, so lean towards the driver whose id sorts first
-    if(!R.solo&&left<RLEN){let lead=null;for(const[id,v]of riv)if(id<me&&v.left!=null&&(!lead||id<lead.id))lead=v;if(lead&&abs(lead.left-left)>.7)R.end+=(lead.left-left)*1000*min(1,dt*2)}}
+    if(!R.solo&&left<RLEN){let lead=null;const t=performance.now();for(const[id,v]of riv)if(id<me&&v.left!=null&&t-v.at<1500&&(!lead||id<lead.id))lead=v;if(lead){const d=lead.left-(t-lead.at)/1000-left;if(abs(d)>.7)R.end+=d*1000*min(1,dt*2)}}}
   for(const v of riv.values()){
     if(v.human){if(v.t){const a=min(.6,(performance.now()-v.at)/1000),[x,y,z,w,vx,vz,yr]=v.t,px=x+vx*a,pz=z+vz*a,k=hypot(px-v.x,pz-v.z)>22?1:min(1,dt*11);v.x+=(px-v.x)*k;v.z+=(pz-v.z)*k;v.y+=(max(y,baseH(v.x,v.z))-v.y)*min(1,dt*12);v.yaw+=wrap(w+yr*a*.6-v.yaw)*min(1,dt*11);v.vx=vx;v.vz=vz;v.w=yr}}
     else if(left<=RLEN&&!R.done)cpu(v,dt);else v.v=v.vx=v.vz=0;
@@ -1033,6 +1052,8 @@ function raceTick(dt,now){
     const far=hypot(v.x-cam.position.x,v.z-cam.position.z);v.tag.scale.set(6.4,1.68,1).multiplyScalar(clamp(far/24,.55,2.6)*(!calm&&v.human&&peers.get(v.id)?.v?.t?1.12+.07*sin(T*13):1));v.g.visible=far>6;
     for(const c of cars)if(!c.hit&&hypot(c.x-v.x,c.z-v.z)<3.3+c.k.l*.5&&abs(sp)>3){c.hit=.01;c.hx=v.vx*.8+(c.x-v.x)*2;c.hz=v.vz*.8+(c.z-v.z)*2;c.hy=1;c.sp=rnd(-2,2);c.px=0;c.pv=rnd(-1,1)}
     if(mode==='play'&&!R.done&&left<RLEN-.5&&hypot(v.x-G.J.x,v.z-G.J.z)<10&&abs(v.y-G.J.y)<1.9){const b={t:2,k:KINDS[2],x:v.x,y:v.y,z:v.z,yaw:v.yaw,hit:.01,hx:v.vx,hz:v.vz,sp:0,px:0,pv:0,hy:0};for(const o of[K.off,-K.off])for(const q of[1.6,-1.6])hitCar(b,G.J,o,q);if(!v.human){v.x=b.x;v.z=b.z;v.kx+=b.hx-v.vx;v.kz+=b.hz-v.vz;if(abs(b.hx-v.vx)+abs(b.hz-v.vz)>2)v.v*=.6}}}
+  // a short drop in the connection isn't leaving, so wait a little first
+  if(!R.solo&&!R.done){if(riv.size)R.lone=0;else{const t=performance.now();R.lone=R.lone||t;if(t-R.lone>(net!=='on'?14000:!R.gone.size?9000:[...R.gone.values()].every(o=>o.sure)?1000:3500))goSolo()}}
   share();if(now-lastBoard>220){lastBoard=now;board()}
   if(left<=0&&!R.done)raceEnd()}
 const standing=()=>[{n:nick,m:G.money,col:myCol,me:1},...riv.values()].sort((a,b)=>b.m-a.m);
@@ -1043,7 +1064,7 @@ function raceEnd(){
   if(!R||R.done)return;R.done=true;const early=R.end-performance.now()>1500;G.on=[];if(early){R.quiet=true;room?.presence(GONE).catch(()=>{})}else share(true);$('rk').hidden=false;$('ovl').hidden=true;const{k,tie}=results();$('total').textContent=peso(G.money);$('rank').textContent=early?'You left before the finish':'';
   sfx.over(!early&&k===0&&!tie);keep();screen('over');const id=R.id;
   if(!early)setTimeout(()=>{if(!R||R.id!==id)return;const{l,k,tie}=results();if(l.length>1&&k===0&&!tie&&G.money>0){bank(BONUS);$('rank').textContent=`Winner's bonus: ${peso(BONUS)}`;sfx.buy();menu()}else $('rank').textContent=l.length>1&&k>0?`${peso(l[0].m-G.money)} behind ${l[0].n}`:''},R.solo?700:1800)}
-function quitRace(){const had=R;R=null;for(const id of[...riv.keys()])dropRival(id);if(room&&(had||mode==='lobby'))room.presence(GONE).catch(()=>{})}
+function quitRace(){const had=R;R=null;rdy=false;for(const id of[...riv.keys()])dropRival(id);if(room&&(had||mode==='lobby'))room.presence(GONE).catch(()=>{})}
 
 /* ---------- small map ---------- */
 const mp=$('map').getContext('2d'),big=document.createElement('canvas');big.width=big.height=580;{const g=big.getContext('2d');g.fillStyle='#86bf55';g.fillRect(0,0,580,580);g.fillStyle='#2fa7bd';g.fillRect(556,0,30,580);g.translate(290,290);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const t=PLAN[j][i];g.fillStyle=LM[t]?'#ffe9b0':t==='B'?'#d9c4ae':t==='H'?'#b9d48c':'#8cc463';g.fillRect(rp(i)+7,rp(j)+7,46,46)}g.strokeStyle='#5b5566';g.lineWidth=14;for(let i=0;i<N;i++){g.beginPath();g.moveTo(rp(i),-247);g.lineTo(rp(i),247);g.moveTo(-247,rp(i));g.lineTo(247,rp(i));g.stroke()}}
@@ -1176,14 +1197,14 @@ $('gar').onclick=()=>{audio();if(mode==='pause')finish();else wipe(enter)};
 $('cpy').onclick=async()=>{const u=window.kaskaNet.link();try{await navigator.clipboard.writeText(u);$('cpy').textContent='Copied!'}catch{$('code').textContent=u}setTimeout(()=>$('cpy').textContent='Copy invite link',1800)};
 $('rce').onclick=()=>{audio();wipe(lobby)};$('lback').onclick=()=>wipe(()=>{quitRace();reset();screen('title')});
 $('nick').oninput=()=>{nick=safe($('nick').value);try{localStorage.setItem('kaskasero.nick',nick)}catch{}share(true);lobbyList()};$('nick').onkeydown=e=>{e.stopPropagation();if(e.code==='Enter')$('nick').blur()};
-$('lgo').onclick=()=>{audio();const q=live();if(q)begin2(q.race);else begin2({id:Date.now().toString(36)+floor(rnd(1e6)).toString(36),seed:floor(rnd(2**30)),left:RLEN+4.4})};
+$('lgo').onclick=()=>{audio();const q=live();if(q)begin2(q.race);else if(!mates().length)launch();else{rdy=!rdy;rdyAt=performance.now();if(rdy){bell(1175,0,.18,.4);bell(1568,.08,.18,.5)}else sfx.ui();share(true);lobbyList()}};$('lnow').onclick=()=>{audio();if(!live()&&!R)launch()};
 $('gback').onclick=()=>wipe(()=>leave('title'));$('gprev').onclick=()=>flip(-1);$('gnext').onclick=()=>flip(1);$('gbuy').onclick=buy;$('guse').onclick=()=>wipe(()=>{leave('title');run()});
 $('game').addEventListener('pointerdown',e=>{if(mode==='garage'&&!e.target.closest('button,#panel'))grab={x:e.clientX,t:turn}});
 addEventListener('pointermove',e=>{if(grab)turn=grab.t+(e.clientX-grab.x)*.011});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>grab=null);
 function sounds(){for(const[k,ids,name]of[['m',['mus','pm'],'music'],['s',['snd2','ps'],'sound effects'],['x',['snd'],'sound']]){const on=k==='x'?snd.m||snd.s:snd[k];for(const id of ids){const b=$(id);b.classList.toggle('no',!on);b.setAttribute('aria-pressed',on);if(b.lastElementChild.tagName!=='EM')b.setAttribute('aria-label',(on?'Turn off ':'Turn on ')+name);else b.lastElementChild.textContent=on?'On':'Off'}}if(AC){setB(muB,snd.m?LV2.m*duck:0);setB(fxB,snd.s?LV2.s*(duck<1?.55:1):0)}}
 function flick(...k){const to=!k.some(q=>snd[q]);for(const q of k)snd[q]=to;try{localStorage.setItem('kaskasero.snd',JSON.stringify({m:+snd.m,s:+snd.s}))}catch{}audio();sounds();if(snd.s)sfx.ui()}
 $('snd').onclick=()=>flick('m','s');$('mus').onclick=$('pm').onclick=()=>flick('m');$('snd2').onclick=$('ps').onclick=()=>flick('s');sounds();
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&AC&&!b.matches('#press,#lgo,#go,#gbuy,#guse,#gprev,#gnext,#snd,#snd2,#mus,#pm,#ps,#horn,#vm,#mic'))sfx.ui()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&AC&&!b.matches('#press,#lgo,#lnow,#go,#gbuy,#guse,#gprev,#gnext,#snd,#snd2,#mus,#pm,#ps,#horn,#vm,#mic'))sfx.ui()});
 for(const n of['pointerdown','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')AC.resume()},true); // some browsers pause audio when you look away
 useKeys(!touch);
 
