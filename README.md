@@ -6,6 +6,20 @@ A 3D jeepney game that runs in the browser. Pick up riders, race them to their s
 - **Race:** live races for the same riders, with an invite link, or against the computer. A race starts when everyone in the room is ready, and if everyone else leaves, computer drivers take over
 - **Free ride:** no timer
 
+## Power-ups
+
+Drive through a spinning parol to get one. You can hold one at a time; picking up another while holding one adds turbo instead.
+
+| Power-up | What it does | Where |
+| --- | --- | --- |
+| Kape | A full turbo right now | Everywhere |
+| Magneto | Riders hop on as you drive past, for 8 seconds | Everywhere |
+| Anting-anting | Blocks attacks, shoves traffic aside and protects your combo, for 8 seconds | Everywhere |
+| Doble pasahe | Your next fare pays double | Drive and Race |
+| Balat ng saging | A banana peel dropped behind you. Whoever hits it spins | Race |
+| Kwitis | A rocket that flies to the rival with the most pesos | Race |
+| Brownout | Rivals lose their map and arrow for 6 seconds | Race |
+
 ## Controls
 
 | Action | Keyboard | Phone |
@@ -13,6 +27,7 @@ A 3D jeepney game that runs in the browser. Pick up riders, race them to their s
 | Drive and steer | Arrow keys or WASD | Automatic gas, slide to steer |
 | Brake, or drift in a turn | Space | Brake |
 | Turbo | Shift | Turbo |
+| Use a power-up | E | Power-up button |
 | Horn | H | Horn button |
 | Mic on or off (races) | V | Mic button |
 
