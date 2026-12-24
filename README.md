@@ -29,4 +29,10 @@ PeerJS server, fill in the `PEER` setting near the top of the multiplayer script
 
 Players in the same race room can talk in the lobby, during the race and on the results screen. The mic is off until you turn it on, and turning it off releases it. Voices go straight from browser to browser and the game doesn't record them. Anyone with the room link can join and listen. Tap a player's name to mute them for yourself. The mic needs HTTPS (or `localhost`).
 
-Uses [three.js](https://threejs.org) r128 and [PeerJS](https://peerjs.com) 1.5.4.
+## Install and play offline
+
+The game is a PWA. Open it once online, then use the Install button on the title screen (on iPhone and iPad: Share, then Add to Home Screen). After that, Drive, Free ride, the garage and races against the computer work without internet. Racing friends and voice chat need a connection.
+
+`sw.js` keeps the offline copy. Updates to `index.html` arrive on the next visit while online. If you add or rename a file the game needs, add it to the list in `sw.js` and raise the number in `CACHE`.
+
+Uses [three.js](https://threejs.org) r128 and [PeerJS](https://peerjs.com) 1.5.4, with the Bowlby One and Rubik fonts. Copies are in `vendor/`, with their licenses.
