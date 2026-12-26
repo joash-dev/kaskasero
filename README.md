@@ -6,19 +6,23 @@ A 3D jeepney game that runs in the browser. Pick up riders, race them to their s
 - **Race:** live races for the same riders, with an invite link, or against the computer. A race starts when everyone in the room is ready, and if everyone else leaves, computer drivers take over
 - **Free ride:** no timer
 
+## The town
+
+12 by 12 blocks with 19 places: Simbahan, Palengke, Munisipyo, Plaza, Eskwela, Ospital, Terminal, Pantalan, Parola, Court, Beach, Talon, Unibersidad, Mall, Istasyon, Bumbero, Bukid, Paliparan and Perya. Drive and Free ride use the whole town. Race riders stay in the 8 by 8 blocks around the town centre.
+
 ## Power-ups
 
-Drive through a spinning parol to get one. You can hold one at a time; picking up another while holding one adds turbo instead.
+Races only. Drive through a spinning parol to get one. You can hold one at a time; picking up another while holding one adds turbo instead.
 
-| Power-up | What it does | Where |
-| --- | --- | --- |
-| Kape | A full turbo right now | Everywhere |
-| Magneto | Riders hop on as you drive past, for 8 seconds | Everywhere |
-| Anting-anting | Blocks attacks, shoves traffic aside and protects your combo, for 8 seconds | Everywhere |
-| Doble pasahe | Your next fare pays double | Drive and Race |
-| Balat ng saging | A banana peel dropped behind you. Whoever hits it spins | Race |
-| Kwitis | A rocket that flies to the rival with the most pesos | Race |
-| Brownout | Rivals lose their map and arrow for 6 seconds | Race |
+| Power-up | What it does |
+| --- | --- |
+| Kape | A full turbo right now |
+| Magneto | Riders hop on as you drive past, for 8 seconds |
+| Anting-anting | Blocks attacks, shoves traffic aside and protects your combo, for 8 seconds |
+| Doble pasahe | Your next fare pays double |
+| Balat ng saging | A banana peel dropped behind you. Whoever hits it spins |
+| Kwitis | A rocket that flies to the rival with the most pesos |
+| Brownout | Rivals lose their map and arrow for 6 seconds |
 
 ## Controls
 
@@ -29,6 +33,7 @@ Drive through a spinning parol to get one. You can hold one at a time; picking u
 | Turbo | Shift | Turbo |
 | Use a power-up | E | Power-up button |
 | Horn | H | Horn button |
+| Pause, or go back one screen | Esc | Pause or Back button |
 | Mic on or off (races) | V | Mic button |
 
 ## Run it
@@ -39,6 +44,8 @@ Everything is in `index.html`, with no build step. Serve the folder with any sta
 
 Players connect browser to browser (WebRTC) and are introduced by PeerJS's free public server. To use your own
 PeerJS server, fill in the `PEER` setting near the top of the multiplayer script in `index.html`.
+
+Players only see others on the same version of the race rules and town. If you change either, raise `VER` in `index.html`.
 
 ### Voice chat
 
