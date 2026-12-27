@@ -10,6 +10,8 @@ A 3D jeepney game that runs in the browser. Pick up riders, race them to their s
 
 12 by 12 blocks with 19 places: Simbahan, Palengke, Munisipyo, Plaza, Eskwela, Ospital, Terminal, Pantalan, Parola, Court, Beach, Talon, Unibersidad, Mall, Istasyon, Bumbero, Bukid, Paliparan and Perya. Drive and Free ride use the whole town. Race riders stay in the 8 by 8 blocks around the town centre.
 
+The town is dressed for Pasko: parols, Christmas lights, Simbang Gabi at the Simbahan, and bibingka and puto bumbong stalls. After the season, set `PASKO` to `false` in `index.html` to take it all down.
+
 ## Power-ups
 
 Races only. Drive through a spinning parol to get one. You can hold one at a time; picking up another while holding one adds turbo instead.
